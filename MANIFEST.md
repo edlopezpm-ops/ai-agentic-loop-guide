@@ -1,4 +1,4 @@
-# Manifest — where each collected file came from
+# Manifest — where each collected file came from (re-revision 2026-11-21)
 
 `collected-md/` bundles every `.md` file found under `Documents`, `Desktop`,
 `Downloads` (profile + OneDrive) on this machine. 30 source files were
