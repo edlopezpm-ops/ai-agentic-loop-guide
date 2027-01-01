@@ -2,7 +2,9 @@
 
 `collected-md/` bundles every `.md` file found under `Documents`, `Desktop`,
 `Downloads` (profile + OneDrive) on this machine. 30 source files were
-reduced to **9 files** through two consolidation passes:
+reduced to **16 published Markdown files** through two consolidation passes.
+The [final file list](#final-file-list) contains three governance documents
+and thirteen project documents.
 
 1. **Exact-duplicate removal** (byte-identical after normalizing line
    endings): 30 → 19 unique files.
@@ -57,6 +59,31 @@ there's nothing left to disambiguate.
 `project-docs/` keeps its full path-based names because those files are
 genuinely different projects, not versions of one document — collisions
 (multiple `README.md`) are real there and the prefix is load-bearing.
+
+## Check the published inventory
+
+From the repository root, run this Python 3 snippet to compare the table with
+the tracked Markdown files. It reports duplicate rows, missing files and
+unlisted files without reading the private source mapping.
+
+```python
+from collections import Counter
+from pathlib import Path
+import re
+import subprocess
+
+# (kommiBo) Restrict the comparison to the published collection.
+table = Path("MANIFEST.md").read_text(encoding="utf-8").split("## Final file list", 1)[1]
+rows = Counter(re.findall(r"^\| `(collected-md/[^`]+)` \|", table, re.MULTILINE))
+output = subprocess.check_output(["git", "ls-files", "-z", "--", "collected-md/"])
+files = {name for name in output.decode("utf-8").split("\0") if name.endswith(".md")}
+duplicates = sorted(name for name, count in rows.items() if count > 1)
+missing = sorted(rows.keys() - files)
+unlisted = sorted(files - rows.keys())
+if duplicates or missing or unlisted or not files:
+    raise SystemExit(f"{duplicates=} {missing=} {unlisted=}")
+print(f"{len(files)} tracked Markdown files match the manifest.")
+```
 
 ## MANIFEST.csv
 
